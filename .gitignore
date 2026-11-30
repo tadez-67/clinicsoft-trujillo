@@ -1,0 +1,36 @@
+.env
+__pycache__/
+.pytest_cache/
+
+# Claves y variables privadas
+.env
+
+# Base de datos local
+*.db
+*.sqlite
+*.sqlite3
+
+# Entorno virtual
+.venv/
+venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Archivos generados por pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Configuración local de Visual Studio Code
+.vscode/
+
+# Registros del programa
+*.log
+
+# Archivos temporales del sistema
+.DS_Store
+Thumbs.db

@@ -1,0 +1,43 @@
+import logging
+from clinicsoft.excepciones import PacienteDuplicadoError, CitaCruzadaError
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(message)s")
+
+class RegistroClinicSoft:
+    """Patrón Singleton (PD-01) que centraliza las operaciones del sistema."""
+    _instancia = None
+
+    def __new__(cls):
+        if cls._instancia is None:
+            cls._instancia = super().__new__(cls)
+            cls._instancia.__pacientes = []
+            cls._instancia.__citas = []
+            cls._instancia.__consultas = []
+        return cls._instancia
+
+    @classmethod
+    def obtener_instancia(cls):
+        return cls()
+
+    @property
+    def pacientes(self):
+        return list(self.__pacientes)
+
+    @property
+    def consultas(self):
+        return list(self.__consultas)
+
+    def registrar_paciente(self, paciente):
+        if any(p.es_mismo_paciente(paciente) for p in self.__pacientes):
+            raise PacienteDuplicadoError(f"Ya existe el paciente {paciente.dni_enmascarado}.")
+        self.__pacientes.append(paciente)
+        logging.info(f"Paciente registrado: {paciente.dni_enmascarado}")
+
+    def programar_cita(self, cita):
+        if any(c.medico._dni == cita.medico._dni and c.fecha_hora == cita.fecha_hora for c in self.__citas):
+            raise CitaCruzadaError("El médico ya tiene una cita en ese horario.")
+        self.__citas.append(cita)
+        logging.info(f"Cita {cita.codigo} programada para {cita.paciente.dni_enmascarado}")
+
+    def registrar_consulta(self, consulta):
+        self.__consultas.append(consulta)
