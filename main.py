@@ -1,4 +1,5 @@
 import os
+from datetime import date, datetime
 from clinicsoft.seguridad.cifrado import Cifrador
 from clinicsoft.modelos.paciente import Paciente
 from clinicsoft.modelos.personal import Medico
@@ -27,8 +28,8 @@ def ejecutar_sistema():
     print("=== CLINICSOFT-TRUJILLO: EJECUCIÓN DEL FLUJO OPERATIVO ===")
 
     # 2. Registrar pacientes
-    p1 = Paciente("72345636", "Ana Torres", "1998-03-10", "987654321")
-    p2 = Paciente("48596089", "Juan Quispe", "1995-07-22", "912345678")
+    p1 = Paciente("72345636", "Ana Torres", date.fromisoformat("10/03/1998"), "987654321")
+    p2 = Paciente("48596089", "Juan Quispe", date.fromisoformat("22/07/1995"), "912345678")
 
     try:
         registro.registrar_paciente(p1)
@@ -38,14 +39,14 @@ def ejecutar_sistema():
 
     # Intento de duplicado (Error controlado)
     try:
-        p_dup = Paciente("72345636", "Ana Duplicada", "1998-03-10", "987654321")
+        p_dup = Paciente("72345636", "Ana Duplicada", "10/03/1998", "987654321")
         registro.registrar_paciente(p_dup)
     except ClinicSoftError as e:
         print("[ERROR CONTROLADO]", e)
 
     # 3. Programar Citas y verificar cruces
     medico1 = Medico("10203040", "Dr. Carlos Ruiz", "cruiz", "hash123")
-    fecha_cita = "2026-11-20 10:00"
+    fecha_cita = "20/11/2026 10:00"
 
     cita1 = Cita(1, p1, medico1, fecha_cita)
     registro.programar_cita(cita1)
@@ -82,5 +83,92 @@ def ejecutar_sistema():
     print(f"\nIngresos por especialidad: {ingresos_esp}")
     print(f"Ingreso total: S/ {ingreso_tot:.1f}")
 
+def mostrar_menu():
+    print("\n" + "=" * 50)
+    print("CLINICSOFT-TRUJILLO")
+    print("=" * 50)
+    print("1. Registrar un paciente")
+    print("2. Listar pacientes")
+    print("3. Ejecutar demostración")
+    print("4. Salir")
+    print("=" * 50)
+
+    return input("Seleccione una opción: ").strip()
+
+
+def pedir_paciente():
+    print("\nREGISTRO DE PACIENTE")
+
+    dni = input("DNI de 8 dígitos: ").strip()
+    
+    nombres = input("Nombres completos: ").strip()
+    
+    fecha_texto = input("Fecha de nacimiento DD/MM/AAAA: ").strip()
+
+    telefono = input(
+        "Teléfono de 9 dígitos: "
+    ).strip()
+
+    fecha_nacimiento = datetime.strptime(fecha_texto, "%d/%m/%Y").strftime("%Y-%m-%d")
+
+    return Paciente(
+        dni,
+        nombres,
+        fecha_nacimiento,
+        telefono
+)
+
+
+
+def ejecutar_menu():
+    registro = RegistroClinicSoft.obtener_instancia()
+
+    while True:
+        opcion = mostrar_menu()
+
+        try:
+            if opcion == "1":
+                paciente = pedir_paciente()
+                registro.registrar_paciente(paciente)
+
+                print(
+                    "Paciente registrado correctamente:",
+                    paciente
+                )
+
+            elif opcion == "2":
+                pacientes = registro.pacientes
+
+                if not pacientes:
+                    print("No existen pacientes registrados.")
+
+                else:
+                    print("\nPACIENTES REGISTRADOS")
+
+                    for paciente in pacientes:
+                        print(paciente)
+
+            elif opcion == "3":
+                ejecutar_sistema()
+
+            elif opcion == "4":
+                print("Programa finalizado.")
+                break
+
+            else:
+                print(
+                    "Opción incorrecta. "
+                    "Seleccione del 1 al 4."
+                )
+
+        except ValueError as error:
+            print(
+                "[ERROR CONTROLADO] "
+                "No se pudo registrar el paciente."
+            )
+            print("Detalle técnico:", error)
+
+        except ClinicSoftError as error:
+            print("[ERROR CONTROLADO]", error)
 if __name__ == "__main__":
-    ejecutar_sistema()
+    ejecutar_menu()
