@@ -41,3 +41,14 @@ class RegistroClinicSoft:
 
     def registrar_consulta(self, consulta):
         self.__consultas.append(consulta)
+        
+    def reiniciar(self):
+        """
+        Limpia los datos guardados temporalmente.
+
+        Este método se utiliza principalmente en las pruebas
+        para que cada prueba comience con el registro vacío.
+        """
+        self.__pacientes.clear()
+        self.__citas.clear()
+        self.__consultas.clear()
