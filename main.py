@@ -7,7 +7,7 @@ from clinicsoft.modelos.cita import Cita
 from clinicsoft.modelos.consulta import Consulta
 from clinicsoft.servicios.registro import RegistroClinicSoft
 from clinicsoft.servicios.reporte_ingresos import ingresos_por_especialidad, total_ingresos
-from clinicsoft.excepciones import ClinicSoftError
+from clinicsoft.excepciones import (ClinicSoftError,DatoInvalidoError,)
 
 def ejecutar_sistema():
     # 1. Comprobar que la clave esté configurada
@@ -89,8 +89,10 @@ def mostrar_menu():
     print("=" * 50)
     print("1. Registrar un paciente")
     print("2. Listar pacientes")
-    print("3. Ejecutar demostración")
-    print("4. Salir")
+    print("3. Programar una cita")
+    print("4. Listar citas")
+    print("5. Ejecutar demostración")
+    print("6. Salir")
     print("=" * 50)
 
     return input("Seleccione una opción: ").strip()
@@ -118,11 +120,84 @@ def pedir_paciente():
         telefono
 )
 
+def buscar_paciente_por_dni(registro, dni_buscado):
+    """
+    Busca un paciente registrado por su DNI.
+    El DNI completo no se imprime.
+    """
 
+    paciente_temporal = Paciente(
+        dni_buscado,
+        "Paciente Temporal",
+        "2000-01-01",
+        "900000000"
+    )
+
+    for paciente in registro.pacientes:
+        if paciente.es_mismo_paciente(paciente_temporal):
+            return paciente
+
+    raise DatoInvalidoError(
+        "No existe un paciente registrado con ese DNI."
+    )
+
+
+def pedir_cita(registro, medico):
+    print("\nPROGRAMACIÓN DE CITA")
+
+    codigo_texto = input(
+        "Código numérico de la cita: "
+    ).strip()
+
+    dni_paciente = input(
+        "DNI del paciente registrado: "
+    ).strip()
+
+    fecha_texto = input(
+        "Fecha de la cita DD/MM/AAAA: "
+    ).strip()
+
+    hora_texto = input(
+        "Hora de la cita HH:MM: "
+    ).strip()
+
+    if not codigo_texto.isdigit():
+        raise DatoInvalidoError(
+            "El código debe contener únicamente números."
+        )
+
+    paciente = buscar_paciente_por_dni(
+        registro,
+        dni_paciente
+    )
+
+    fecha_hora = datetime.strptime(
+        f"{fecha_texto} {hora_texto}",
+        "%d/%m/%Y %H:%M"
+    )
+
+    if fecha_hora <= datetime.now():
+        raise DatoInvalidoError(
+            "La cita debe programarse para una fecha futura."
+        )
+
+    return Cita(
+        int(codigo_texto),
+        paciente,
+        medico,
+        fecha_hora
+    )
 
 def ejecutar_menu():
     registro = RegistroClinicSoft.obtener_instancia()
-
+    
+    medico_principal = Medico(
+        "45678912",
+        "Carlos Mendoza",
+        "cmendoza",
+        "clave_hash_prueba"
+    )
+    
     while True:
         opcion = mostrar_menu()
 
@@ -149,17 +224,40 @@ def ejecutar_menu():
                         print(paciente)
 
             elif opcion == "3":
-                ejecutar_sistema()
+                cita = pedir_cita(
+                    registro,
+                    medico_principal
+                )
+
+                registro.programar_cita(cita)
+
+                print(
+                    "Cita programada correctamente:",
+                    cita
+                )
 
             elif opcion == "4":
+                citas = registro.citas
+
+                if not citas:
+                    print(
+                        "No existen citas programadas."
+                    )
+                else:
+                    print("\nCITAS PROGRAMADAS")
+
+                    for cita in citas:
+                        print(cita)
+
+            elif opcion == "5":
+                ejecutar_sistema()
+
+            elif opcion == "6":
                 print("Programa finalizado.")
                 break
 
             else:
-                print(
-                    "Opción incorrecta. "
-                    "Seleccione del 1 al 4."
-                )
+                print("Opción incorrecta. Seleccione del 1 al 6.")
 
         except ValueError as error:
             print(

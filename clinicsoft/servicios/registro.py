@@ -22,6 +22,16 @@ class RegistroClinicSoft:
     @property
     def pacientes(self):
         return list(self.__pacientes)
+    
+    @property
+    def citas(self):
+        """
+        Devuelve una copia de las citas programadas.
+
+        Se devuelve una copia para impedir que la lista
+        original sea modificada desde fuera de la clase.
+        """
+        return list(self.__citas)
 
     @property
     def consultas(self):
@@ -41,6 +51,13 @@ class RegistroClinicSoft:
 
     def registrar_consulta(self, consulta):
         self.__consultas.append(consulta)
+        
+    @property
+    def citas(self):
+        """
+        Devuelve una copia de las citas programadas.
+        """
+        return list(self.__citas)    
         
     def reiniciar(self):
         """
