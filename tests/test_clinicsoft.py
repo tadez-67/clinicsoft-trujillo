@@ -1,8 +1,11 @@
 import pytest
 
-from clinicsoft.modelos.paciente import Paciente
+
 from clinicsoft.excepciones import (DatoInvalidoError,PacienteDuplicadoError,CitaCruzadaError,AccesoDenegadoError,)
+
 from clinicsoft.servicios.registro import RegistroClinicSoft
+
+from clinicsoft.modelos.paciente import Paciente
 from clinicsoft.modelos.cita import Cita
 from clinicsoft.modelos.personal import Medico
 
@@ -11,6 +14,8 @@ from cryptography.fernet import Fernet
 from clinicsoft.modelos.consulta import Consulta
 from clinicsoft.modelos.personal import Recepcionista
 from clinicsoft.seguridad.cifrado import Cifrador
+
+from clinicsoft.servicios.reporte_ingresos import total_ingresos
 
 def test_dni_enmascarado_correcto():
     """Verifica que el DNI se enmascare mostrando solo los últimos 2 dígitos."""
@@ -130,3 +135,34 @@ def test_recepcionista_no_puede_leer_diagnostico():
             cifrador,
             recepcionista
         )   
+        
+def test_total_ingresos_es_trescientos():
+    """
+    Verifica que dos consultas de S/ 120 y S/ 180
+    produzcan un ingreso total de S/ 300.
+    """
+
+    clave = Fernet.generate_key()
+    cifrador = Cifrador(clave)
+
+    consulta_1 = Consulta(
+        1,
+        "Medicina general",
+        120.00,
+        "Diagnóstico ficticio uno",
+        cifrador
+    )
+
+    consulta_2 = Consulta(
+        2,
+        "Odontología",
+        180.00,
+        "Diagnóstico ficticio dos",
+        cifrador
+    )
+
+    total = total_ingresos(
+        [consulta_1, consulta_2]
+    )
+
+    assert total == 300.00
