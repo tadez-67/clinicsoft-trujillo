@@ -6,7 +6,7 @@ El proyecto fue desarrollado en Python aplicando programación orientada a objet
 
 FUNCIONALIDADES:
 
-ClinicSoft-Trujillo permite:
+ClinicSoft-Trujillo permite
 -Registrar pacientes.
 -Validar que el DNI tenga exactamente 8 dígitos.
 -Mostrar el DNI enmascarado.
@@ -21,6 +21,11 @@ ClinicSoft-Trujillo permite:
 -Generar reportes de ingresos.
 -Calcular ingresos por especialidad.
 -Ejecutar pruebas automatizadas con pytest.
+-Programar citas solicitando código, DNI, fecha y hora.
+-Listar las citas programadas.
+-Validar que la cita corresponda a un paciente registrado.
+-Rechazar fechas anteriores a la fecha actual.
+-Detectar cruces de horario del médico.
 
 TECNOLOGÍAS UTILIZADAS:
 
