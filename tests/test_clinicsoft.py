@@ -1,8 +1,10 @@
 import pytest
 
 from clinicsoft.modelos.paciente import Paciente
-from clinicsoft.excepciones import (DatoInvalidoError,PacienteDuplicadoError,)
+from clinicsoft.excepciones import (DatoInvalidoError,PacienteDuplicadoError,CitaCruzadaError,)
 from clinicsoft.servicios.registro import RegistroClinicSoft
+from clinicsoft.modelos.cita import Cita
+from clinicsoft.modelos.personal import Medico
 
 def test_dni_enmascarado_correcto():
     """Verifica que el DNI se enmascare mostrando solo los últimos 2 dígitos."""
@@ -41,3 +43,54 @@ def test_paciente_duplicado_lanza_excepcion():
 
     with pytest.raises(PacienteDuplicadoError):
         registro.registrar_paciente(paciente_2)        
+        
+def test_cita_cruzada_lanza_excepcion():
+    """
+    Verifica que un médico no pueda tener dos citas
+    en la misma fecha y hora.
+    """
+
+    registro = RegistroClinicSoft.obtener_instancia()
+    registro.reiniciar()
+
+    paciente_1 = Paciente(
+        "12345678",
+        "Paciente Uno",
+        "2000-01-15",
+        "987654321"
+    )
+
+    paciente_2 = Paciente(
+        "87654321",
+        "Paciente Dos",
+        "1998-06-20",
+        "912345678"
+    )
+
+    medico = Medico(
+        "45678912",
+        "Carlos Mendoza",
+        "cmendoza",
+        "clave_hash_prueba"
+    )
+
+    fecha_hora = "02/12/2026 10:00"
+
+    cita_1 = Cita(
+        1,
+        paciente_1,
+        medico,
+        fecha_hora
+    )
+
+    cita_2 = Cita(
+        2,
+        paciente_2,
+        medico,
+        fecha_hora
+    )
+
+    registro.programar_cita(cita_1)
+
+    with pytest.raises(CitaCruzadaError):
+        registro.programar_cita(cita_2)        
