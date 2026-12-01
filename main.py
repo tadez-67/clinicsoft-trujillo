@@ -24,6 +24,7 @@ def ejecutar_sistema():
     )
 
     registro = RegistroClinicSoft.obtener_instancia()
+    registro.reiniciar()
 
     print("=== CLINICSOFT-TRUJILLO: EJECUCIÓN DEL FLUJO OPERATIVO ===")
 
@@ -250,7 +251,19 @@ def ejecutar_menu():
                         print(cita)
 
             elif opcion == "5":
-                ejecutar_sistema()
+                print(
+                    "\nAVISO: La demostración reiniciará "
+                    "los datos temporales del sistema."
+                )
+
+                confirmar = input(
+                    "¿Desea continuar? S/N: "
+                ).strip().lower()
+
+                if confirmar == "s":
+                    ejecutar_sistema()
+                else:
+                    print("Demostración cancelada.")
 
             elif opcion == "6":
                 print("Programa finalizado.")
