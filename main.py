@@ -28,8 +28,8 @@ def ejecutar_sistema():
     print("=== CLINICSOFT-TRUJILLO: EJECUCIÓN DEL FLUJO OPERATIVO ===")
 
     # 2. Registrar pacientes
-    p1 = Paciente("72345636", "Ana Torres", date.fromisoformat("10/03/1998"), "987654321")
-    p2 = Paciente("48596089", "Juan Quispe", date.fromisoformat("22/07/1995"), "912345678")
+    p1 = Paciente("72345636", "Ana Torres", date.fromisoformat("1998-03-10"), "987654321")
+    p2 = Paciente("48596089", "Juan Quispe", date.fromisoformat("1995-07-22"), "912345678")
 
     try:
         registro.registrar_paciente(p1)
