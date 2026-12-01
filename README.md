@@ -67,26 +67,49 @@ Se aplica en la interfaz gráfica construida con Tkinter, mediante botones, even
 ESTRUCTURA DEL PROYECTO:
 
 clinicsoft-trujillo/
+
 ├── clinicsoft/
+
 │   ├── interfaz/
+
 │   │   └── app_tk.py
+
 │   ├── modelos/
+
 │   │   ├── cita.py
+
 │   │   ├── comprobante.py
+
 │   │   ├── consulta.py
+
 │   │   ├── paciente.py
+
 │   │   └── personal.py
+
 │   ├── seguridad/
+
 │   │   └── cifrado.py
+
 │   ├── servicios/
+
 │   │   ├── personal_factory.py
+
 │   │   ├── registro.py
+
 │   │   └── reporte_ingresos.py
+
 │   └── excepciones.py
+
 ├── tests/
+
 │   └── test_clinicsoft.py
+
 ├── main.py
+
 ├── requirements.txt
+
 ├── .env.example
+
 ├── .gitignore
+
 └── README.md
